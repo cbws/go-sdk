@@ -13,6 +13,7 @@ go get go.cbws.cloud/sdk
 - `go.cbws.cloud/sdk/cbws/projects/v1alpha1`: projects and their IAM policies
 - `go.cbws.cloud/sdk/cbws/iam/v1alpha1`: service account keys and access tokens
 - `go.cbws.cloud/sdk/cbws/service_usage/v1alpha1`: the services of a project
+- `go.cbws.cloud/sdk/cbws/registry/v1alpha1`: container registry repositories
 - `go.cbws.cloud/sdk/cbws/longrunning/v1alpha1`: waiting for long-running operations
 
 The clients wrap the generated gRPC code of `go.cbws.cloud/api`. Each client also gives access to
