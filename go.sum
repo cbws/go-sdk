@@ -25,8 +25,8 @@ github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0t
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
-go.cbws.cloud/api v0.155.0 h1:TPrjz5XkoLD7bu22RddVvFm/j6F+bNPSotHLsZGTpv0=
-go.cbws.cloud/api v0.155.0/go.mod h1:Q1col2h+avOfl+NKYXugXq1xKM8sdQUIW6+iB2VjLqk=
+go.cbws.cloud/api v0.157.1 h1:8n6i46OCPFtaDJuIbe55LryRRCtUDBLfDCEsuLyJvWE=
+go.cbws.cloud/api v0.157.1/go.mod h1:Q1col2h+avOfl+NKYXugXq1xKM8sdQUIW6+iB2VjLqk=
 golang.org/x/net v0.61.0 h1:RR+6j/BTBCrggOLugxa+66R8FvoN6MHlzDlZIbN9YFw=
 golang.org/x/net v0.61.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
 golang.org/x/oauth2 v0.36.0 h1:peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=
