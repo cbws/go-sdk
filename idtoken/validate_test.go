@@ -394,13 +394,33 @@ func TestMachineRefusesAnUntrustedAttester(t *testing.T) {
 	require.NoError(t, err, "a verifier may name the services it trusts")
 }
 
-func TestMachineTrustsKubeVirtCompute(t *testing.T) {
-	cbws := machineClaim("kubevirt.compute.cbws.cloud")
+// Every compute deployment attests under a name below compute's, which only
+// CBWS can register.
+func TestMachineTrustsEveryComputeDeployment(t *testing.T) {
+	cbws := machineClaim("zone-2.compute.cbws.cloud")
 	payload := &Payload{CBWS: &CBWSClaims{Service: cbws["service"].(string), Claims: cbws["claims"].(map[string]any)}}
 
 	machine, err := payload.Machine()
 	require.NoError(t, err)
-	assert.Equal(t, "kubevirt.compute.cbws.cloud", machine.Service)
+	assert.Equal(t, "zone-2.compute.cbws.cloud", machine.Service)
+}
+
+func TestMachineTrustsOnlyNamesBelowATrustedName(t *testing.T) {
+	for name, tc := range map[string]struct {
+		trusted []string
+		service string
+	}{
+		"a name that only ends like compute's": {nil, "evilcompute.cbws.cloud"},
+		"compute's name under another suffix":  {nil, "compute.cbws.cloud.example"},
+		"below a name outside CBWS":            {[]string{"verifier.example"}, "attester.verifier.example"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			payload := &Payload{CBWS: &CBWSClaims{Service: tc.service, Claims: machineClaim(tc.service)["claims"].(map[string]any)}}
+
+			_, err := payload.Machine(tc.trusted...)
+			require.ErrorIs(t, err, ErrUntrustedAttester)
+		})
+	}
 }
 
 func TestMachineRefusesIncompleteClaims(t *testing.T) {

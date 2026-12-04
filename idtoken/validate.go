@@ -57,14 +57,36 @@ var (
 	ErrUntrustedAttester = errors.New("idtoken: the claims are attested by a service that is not trusted")
 )
 
-// computeServices are the services that attest machine claims.
-var computeServices = []string{"compute.cbws.cloud", "kubevirt.compute.cbws.cloud"}
+// computeServices are the services that attest machine claims. Every compute
+// deployment attests under one of them or under a name below it.
+var computeServices = []string{"compute.cbws.cloud"}
+
+// reservedSuffix is the suffix of the service names only CBWS can register,
+// so that a name below a trusted CBWS name is CBWS's as well.
+const reservedSuffix = ".cbws.cloud"
 
 // ComputeServices returns the CBWS compute services, which Payload.Machine
 // trusts when it is given no services. A verifier that trusts another
 // service as well passes it together with these.
 func ComputeServices() []string {
 	return slices.Clone(computeServices)
+}
+
+// trusts reports whether service is one of trusted. A trusted name under
+// reservedSuffix also covers the names below it, which only CBWS can
+// register. Any other name is trusted exactly, since nothing keeps another
+// party from registering a name below it.
+func trusts(trusted []string, service string) bool {
+	for _, name := range trusted {
+		if service == name {
+			return true
+		}
+		if strings.HasSuffix(name, reservedSuffix) && strings.HasSuffix(service, "."+name) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // Payload is the content of a validated ID token.
@@ -138,6 +160,7 @@ type MachineClaims struct {
 // token. It returns ErrNotAttested for a token without attested claims, and
 // ErrUntrustedAttester when the claims are attested by a service other than
 // trustedServices, which are the CBWS compute services when none are given.
+// A trusted CBWS service name also covers the names below it.
 func (p *Payload) Machine(trustedServices ...string) (*MachineClaims, error) {
 	if p.CBWS == nil || p.CBWS.Service == "" || len(p.CBWS.Claims) == 0 {
 		return nil, ErrNotAttested
@@ -146,7 +169,7 @@ func (p *Payload) Machine(trustedServices ...string) (*MachineClaims, error) {
 	if len(trustedServices) == 0 {
 		trustedServices = computeServices
 	}
-	if !slices.Contains(trustedServices, p.CBWS.Service) {
+	if !trusts(trustedServices, p.CBWS.Service) {
 		return nil, fmt.Errorf("%w: %q", ErrUntrustedAttester, p.CBWS.Service)
 	}
 
