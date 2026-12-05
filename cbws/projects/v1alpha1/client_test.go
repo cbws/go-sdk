@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"testing"
 
+	policypb "go.cbws.cloud/api/iam/policy/v1alpha1"
 	"go.cbws.cloud/api/projects/v1alpha1"
 	"go.cbws.cloud/sdk/option"
 
@@ -87,6 +88,18 @@ func (f *fakeFolders) DeleteFolder(_ context.Context, r *v1alpha1.DeleteFolderRe
 	f.requests = append(f.requests, r)
 
 	return done, nil
+}
+
+func (f *fakeFolders) GetPolicy(_ context.Context, r *policypb.GetPolicyRequest) (*policypb.Policy, error) {
+	f.requests = append(f.requests, r)
+
+	return &policypb.Policy{Etag: []byte("e1")}, nil
+}
+
+func (f *fakeFolders) SetPolicy(_ context.Context, r *policypb.SetPolicyRequest) (*policypb.Policy, error) {
+	f.requests = append(f.requests, r)
+
+	return r.GetPolicy(), nil
 }
 
 func (f *fakeProjects) GetOperation(_ context.Context, r *longrunningpb.GetOperationRequest) (*longrunningpb.Operation, error) {
@@ -216,6 +229,30 @@ func TestMoveProjectNamesTheProjectByItsID(t *testing.T) {
 		DestinationParent: "folders/f1",
 		Etag:              "W/\"2\"",
 	})
+}
+
+// TestFolderIAMPolicyGoesToTheFoldersService pins that a folder's policy is read and written on the
+// folders service, named by the folder's resource name.
+func TestFolderIAMPolicyGoesToTheFoldersService(t *testing.T) {
+	client, fake := newTestClient(t)
+	ctx := context.Background()
+
+	policy, err := client.GetFolderIAMPolicy(ctx, "f0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	policy.Bindings = []*policypb.Binding{{Role: "roles/viewer", Members: []string{"user:a@example.com"}}}
+	if _, err := client.SetFolderIAMPolicy(ctx, "f0", policy); err != nil {
+		t.Fatal(err)
+	}
+
+	expect(t, fake,
+		&policypb.GetPolicyRequest{Resource: "folders/f0"},
+		&policypb.SetPolicyRequest{Resource: "folders/f0", Policy: &policypb.Policy{
+			Etag:     []byte("e1"),
+			Bindings: []*policypb.Binding{{Role: "roles/viewer", Members: []string{"user:a@example.com"}}},
+		}},
+	)
 }
 
 func TestLongrunningReachesTheProjectsAPI(t *testing.T) {
